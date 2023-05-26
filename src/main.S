@@ -1,18 +1,46 @@
 .syntax unified
 .global main
+@ GPIOTE Constants
+.set GPIOTE_EVENTS_IN0, 0x40006100
+.set GPIOTE_INTENSET, 0x40006304
+.set GPIOTE_CONFIG0, 0x40006510
+
+@ NVIC Constants
+.set NVIC_ISER0, 0xE000E100
 
 .type main, %function
 main:
-    bl init_leds
-
-    ldr r3, =ADR_SYST_CSR   @ Loading the address of SYST_CSR into r3
-    ldr r1, [r3]            @ Loading the current value of the SYST_CSR into r1
-    orr r1, r1, #0x07       @ Set the enable bit (bit 0) and clock source bit (bit 2)
-    str r1, [r3]            @ Storing the modified value back to SYST_CSR 
-    ldr r2, =ADR_SYST_CVR   @ Loading the address of SYST_CVR into r2
-    ldr r4, [r2]            @ Loading the current value of the SYST_CVR into r4
+  @ 0: init leds
+  bl init_leds
+  ldr r3, =ADR_SYST_CSR   @ Loading the address of SYST_CSR into r3
+  ldr r1, [r3]            @ Loading the current value of the SYST_CSR into r1
+  orr r1, r1, #0x07       @ Set the enable bit (bit 0) and clock source bit (bit 2)
+  str r1, [r3]            @ Storing the modified value back to SYST_CSR 
+  ldr r2, =ADR_SYST_CVR   @ Loading the address of SYST_CVR into r2
+  ldr r4, [r2]            @ Loading the current value of the SYST_CVR into r4
   ldr r5, =image        
 
+  @ 1: Configure GPIOTE_CONFIG[0]
+  @   Need to setup: mode, pin, port, polarity in the configuration 
+  @   register for GPIOTE[0]
+  @ Section 6.9.4.8 in nRF52833 reference manual
+  @   mode = 1 (event), pin = 14 and port = 0 (P0.14 = Button A), 
+  @   polarity = 1 (LoToHi)
+  ldr r0, =GPIOTE_CONFIG0
+  ldr r1, =(1 | 14 << 8 | 0 << 13 | 1 << 16) @ |
+  str r1, [r0]
+
+@ 2: Enable Interrupt for GPIOTE[0] (id = 6)
+  @ S6.9.4.6 in nRF52833 reference manual
+  ldr r0, =GPIOTE_INTENSET
+  ldr r1, =0b1
+  str r1, [r0]
+
+@ 3: enable GPIOTE (interrupt #6 = NVIC_GPIOTE_ID) in NVIC_ISER0
+  @ NVIC_ISER0: B3.4.4 in ARMv7-M Reference Manual
+  ldr r0, =NVIC_ISER0
+  ldr r1, =(1 << 6) @ set the 6th bit since NVIC_GPIOTE_ID = 6
+  str r1, [r0]
 
 loop:                       @ Infinite loop to display the animation
   ldr r0, =0b00001          @ The specified column to be displayed
@@ -230,6 +258,218 @@ delay2:  @ Shorter delay
   b delayloop2
 enddelay2:
   bx lr
+  
+.size main, .-main
+
+
+.global GPIOTE_IRQHandler
+.type GPIOTE_IRQHandler, %function
+GPIOTE_IRQHandler:
+  @ setup a breakpoint here to check when the interrupt occurs.
+  @ interrupt code goes here
+  @ clear event
+  ldr r0, =GPIOTE_EVENTS_IN0
+  ldr r1, =0
+  str r1, [r0]
+loop1:
+  ldr r0, =0b10000
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay1
+
+  ldr r0, =0b10000
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b01000
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay1
+
+  ldr r0, =0b10000
+  bl write_column_pins
+  ldr r0, [r5, #8]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b01000
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b00100
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay1
+
+  ldr r0, =0b10000
+  bl write_column_pins
+  ldr r0, [r5, #12]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b01000
+  bl write_column_pins
+  ldr r0, [r5, #8]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00100
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00010
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b10001
+  bl write_column_pins
+  ldr r0, [r5, #16]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b01010
+  bl write_column_pins
+  ldr r0, [r5, #12]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b00100
+  bl write_column_pins
+  ldr r0, [r5, #8]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b10000
+  bl write_column_pins
+  ldr r0, [r5, #16]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b01000
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00100
+  bl write_column_pins
+  ldr r0, [r5, #8]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00010
+  bl write_column_pins
+  ldr r0, [r5, #12]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00001
+  bl write_column_pins
+  ldr r0, [r5, #16]
+  bl write_row_pins
+
+  bl delay1 
+
+  ldr r0, =0b01000
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b00100
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00010
+  bl write_column_pins
+  ldr r0, [r5, #8]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00001
+  bl write_column_pins
+  ldr r0, [r5, #12]
+  bl write_row_pins
+
+  bl delay1 
+
+  ldr r0, =0b00100
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b00010
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay2 
+
+  ldr r0, =0b00001
+  bl write_column_pins
+  ldr r0, [r5, #8]
+  bl write_row_pins
+
+  bl delay1 
+
+  ldr r0, =0b00010
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay2
+
+  ldr r0, =0b00001
+  bl write_column_pins
+  ldr r0, [r5, #4]
+  bl write_row_pins
+
+  bl delay1 
+
+  ldr r0, =0b00001
+  bl write_column_pins
+  ldr r0, [r5, #0]
+  bl write_row_pins
+
+  bl delay2 
+
+  b loop1
+.size GPIOTE_IRQHandler, .-GPIOTE_IRQHandler
 
 .data
 @ Data structure
@@ -239,4 +479,3 @@ image:
   .word 0b11110 @ Column 3
   .word 0b01111 @ Column 4
   .word 0b00110 @ Column 5
-
