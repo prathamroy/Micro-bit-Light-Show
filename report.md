@@ -4,19 +4,21 @@
 
 **Design**
 
-The given implementation provides a micro light show on the micro:bit. This is implemented uing an ARMv7 assembly program that uses the LED array on the microbit to create a changing light experience. The displayed animation is that of a heart moving from left to right of the display screen. 
+The given implementation provides a micro light show on the microbit. This is implemented uing an ARMv7 assembly program that uses the LED array on the microbit to create a changing light experience. The displayed animation is that of a heart moving from left to right of the display screen. 
 
 **Implementation**
 
-The implementation of the light show is largely followed up from the exercises done in the lab. In order for the display to meet the specification of never stopping, a loop is used which keeps on calling itself and makes an infite loop. The code is uploaded to achive the capability of working when the microbit is powered over the USB cable but not connected to a computer. A moving heart animation is displayed by using multiple instances of the library functions write_column_pins and write_row_pins, with appropriate arguments, which are loaded into a register depending the state of the heart shape that is to be displayed, and a shorter delay between two consecutive columns, to return the effect of a continuous display moving towards the right.
+The implementation of the light show in the microbit follows the approach used in the lab exercises. To ensure that the display never stops, an infinite loop is used. This loop continuously calls itself, allowing the program to keep running indefinitely. To make the program independent of a connected computer, the code is uploaded to the microbit. This means that even when the microbit is powered solely through the USB cable and not connected to a computer, the program will still run.
+The moving heart animation is achieved by utilizing multiple instances of the library functions write_column_pins and write_row_pins. These functions are called with appropriate arguments depending on the state of the heart shape that needs to be displayed. By loading the necessary arguments into a register, the program controls which LEDs should be lit to form the desired shape. In order to create the effect of a continuous display moving towards the right, a shorter delay is introduced between two consecutive columns of the heart shape. This shorter delay ensures that the animation appears to be smoothly shifting to the right, giving the impression of a moving heart.
+By combining these techniques, the microbit is capable of displaying a continuously moving heart animation that meets the specifications outlined in the project requirements.
 
 To enable and configure the SysTick timer on the microbit, the memory-mapped address of the SysTick Control and Status Register is loaded into a register. Then, the enable and the clock source bits in the register are set by performing a logical OR operation with the desired values. The modified value is then stored back to the memory-mapped address, which enables the SysTick timer. In order to ensure that the timer remains active, an infinite loop is implemented, allowing the program to keep running while the SysTick timer is active. The countdown of the timer is then monitored by reading the current value of the timer register using the SysTick Current Value Register.
 
 **Analysis**
 
-A data structure is used to store the corresponding values for the heart pattern into memory. This data is then loaded from memory into a register depending on the respective column.
-The moving heart animation is achieved by using different delay functions, which have differnt delay values in order to accurately represent the animation. The delay function calls two helper functions, which help in both exiting the loop and also moving towards the end/terminationg case of the loop.
-The lecture slides as well as the referenced sections of the schematics were a massive contributor to the implementation of the scanned display. 
+A data structure is used to store the corresponding values for the heart pattern into memory. By accessing the appropriate values from this data structure, the program can determine which LEDs should be lit for each column of the heart animation.
+The moving heart animation is achieved by using different delay functions, which have diferrent delay values that are carefully chosen to accurately represent the desired animation speed. The specific delay values are determined based on the desired timing and the visual effect being aimed for. The delay function calls two helper functions, which help in both exiting the loop and also moving towards the end/terminationg case of the loop.
+By leveraging the knowledge from the lecture slides and the referenced sections of the schematics, the implementation of the scanned display for the moving heart animation becomes feasible and effective. These resources contribute significantly towards the understanding of the underlying principles and the practical considerations for achieving the desired animation on the microbit
 
 **References**
 
