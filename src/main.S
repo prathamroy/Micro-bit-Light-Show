@@ -77,7 +77,7 @@ loop:                       @ Infinite loop to display the animation
   b loop
 
 delay1:  @ Longer delay
-  ldr r2, =1000000
+  ldr r2, =105000
   delayloop1:
   subs r2, 1
   beq enddelay1
@@ -86,7 +86,7 @@ enddelay1:
   bx lr
 
 delay2:  @ Shorter delay
-  ldr r2, =100000
+  ldr r2, =100500
   delayloop2:
   subs r2, 1
   beq enddelay2
