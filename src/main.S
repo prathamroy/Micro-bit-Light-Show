@@ -52,9 +52,10 @@ main:
   ldr r1, =(1 << 6) @ set the 6th bit since NVIC_GPIOTE_ID = 6
   str r1, [r0]
   
-loop:                       @ Infinite loop to display the animation
+loop:                       @ Infinite loop to display the beating heart animation
 
-  ldr r0, =0b01110
+  @ The box animation to give the effect of a beating heart
+  ldr r0, =0b01110          
   bl write_column_pins
   ldr r0, =0b01110
   bl write_row_pins
@@ -123,6 +124,7 @@ GPIOTE_IRQHandler:
 
   bx lr
 
+@ Event function for when button A is pressed
 button_a_pressed:
   @ clear event for Button A
   ldr r0, =GPIOTE_EVENTS_IN0
@@ -327,6 +329,7 @@ button_a_pressed:
 
   bl delay2
 
+  @ Check to see whether button B pressed
   ldr r0, =GPIOTE_EVENTS_IN1
   ldr r1, [r0]
   cmp r1, #1
@@ -334,7 +337,7 @@ button_a_pressed:
 
   b loop1
 
-
+@ Event function for when button B is pressed
 button_b_pressed:
   @ clear event for Button B
   ldr r0, =GPIOTE_EVENTS_IN1
@@ -342,10 +345,10 @@ button_b_pressed:
   str r1, [r0]
   @ toggle LED for Button B
   @ led_toggle_b
-loop2:                       @ Infinite loop to display the animation
-  ldr r0, =0b00001          @ The specified column to be displayed
+loop2:                       
+  ldr r0, =0b00001          
   bl write_column_pins
-  ldr r0, [r5, #0]          @ Loading the data from memory
+  ldr r0, [r5, #0]         
   bl write_row_pins
   
   bl delay1
@@ -539,6 +542,7 @@ loop2:                       @ Infinite loop to display the animation
 
   bl delay2
  
+ @ Check to see whether button A pressed
   ldr r0, =GPIOTE_EVENTS_IN0
   ldr r1, [r0]
   cmp r1, #1
