@@ -53,6 +53,14 @@ main:
   str r1, [r0]
   
 loop:                       @ Infinite loop to display the animation
+
+  ldr r0, =0b01110
+  bl write_column_pins
+  ldr r0, =0b01110
+  bl write_row_pins
+
+  bl delay1
+
   ldr r0, =0b10001          @ The specified column to be displayed
   bl write_column_pins
   ldr r0, [r5, #16]         @ Loading the data from memory
@@ -77,7 +85,7 @@ loop:                       @ Infinite loop to display the animation
   b loop
 
 delay1:  @ Longer delay
-  ldr r2, =105000
+  ldr r2, =800000
   delayloop1:
   subs r2, 1
   beq enddelay1
